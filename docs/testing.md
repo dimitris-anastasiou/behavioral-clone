@@ -39,15 +39,20 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 From the same shell, run the complete suite, select a focused case or list tests without executing them.
 
 ```bash
-python -m pytest -v
+python -m pytest -v -ra --setup-show
 python -m pytest -k groups
+python -m pytest -m unit
+python -m pytest -m integration
 python -m pytest --collect-only
 ```
 
+Inspect `--setup-show` for fixture setup and `-ra` for skips. An empty selection fails collection. Use `-m unit` for isolated cases and `-m integration` for software interfaces.
+
 | Test file | Checks |
 |---|---|
-| `test_models.py` | Group isolation, preprocessing, all five estimators and invalid data |
-| `test_archive.py` | Numeric NPZ ingestion and default CLI fixture |
+| `unit/test_partition.py` | Group separation and invalid training inputs |
+| `integration/test_estimators.py` | Fitting and prediction for each observation type |
+| `integration/test_archive.py` | Numeric archive loading and CLI defaults |
 
 
 ---
@@ -60,7 +65,7 @@ From the same directory, start with fresh counters. The source setting in `pypro
 
 ```bash
 coverage erase
-coverage run -m pytest -v
+coverage run -m pytest -v -ra --setup-show
 coverage report -m
 coverage html
 python -m webbrowser "file://$PWD/htmlcov/index.html"

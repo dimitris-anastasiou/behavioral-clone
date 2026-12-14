@@ -88,5 +88,6 @@ Convert any old nested `info` records to a numeric `agent_pos` array before expo
 
 
 > ## IMPORTANT NOTES
+> The CNN defaults to the multi-map budget of 20 epochs. Use `--epochs 35` for the original single-map schedule and distinct trajectory groups for held-out evaluation. The dense policy defaults to at most 1200 epochs.
 >
 > Use map identifiers when claiming transfer to unseen layouts. Never interpret fixture scores as navigation performance.

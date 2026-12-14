@@ -14,7 +14,7 @@ class VisualWords(TransformerMixin, BaseEstimator):
     """Encode each RGB image as a normalized histogram of training-set patch clusters."""
 
 
-    def __init__(self, words: int = 16, seed: int = 42) -> None:
+    def __init__(self, words: int = 50, seed: int = 42) -> None:
         """
         Configure the patch vocabulary.
 

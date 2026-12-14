@@ -13,7 +13,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data', type=Path)
     parser.add_argument('--method', choices=['knn', 'words', 'position', 'dense', 'cnn'], default='knn')
-    parser.add_argument('--epochs', type=int, default=20)
+    parser.add_argument('--epochs', type=int)
     parser.add_argument('--seed', type=int, default=42)
     args = parser.parse_args()
     if args.data:

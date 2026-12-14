@@ -10,12 +10,13 @@ from torch.utils.data import DataLoader, TensorDataset
 # Policy architectures
 # ----------------------------------------------------------------------------------------------
 
-def _network(rgb: bool) -> nn.Sequential:
+def _network(rgb: bool, full_frame: bool) -> nn.Sequential:
     """
     Build a four-action classifier.
 
     Args:
         rgb: Select image features instead of position and goal coordinates.
+        full_frame: Use the original head for 64 by 64 frames.
 
     Returns:
         Network producing unnormalized logits.
@@ -28,11 +29,13 @@ def _network(rgb: bool) -> nn.Sequential:
             nn.MaxPool2d(2),
             nn.Conv2d(16, 32, 3, padding=1),
             nn.ReLU(),
-            nn.AdaptiveAvgPool2d((4, 4)),
+            nn.MaxPool2d(2) if full_frame else nn.AdaptiveAvgPool2d((4, 4)),
             nn.Flatten(),
-            nn.Linear(512, 128),
+            nn.Linear(8192 if full_frame else 512, 128),
             nn.ReLU(),
-            nn.Linear(128, 4),
+            nn.Linear(128, 32),
+            nn.ReLU(),
+            nn.Linear(32, 4),
         )
 
     # Concatenate agent and goal coordinates in the input layer.
@@ -89,14 +92,16 @@ class NeuralPolicy:
         # Isolate initialization from the caller's CPU random stream.
         with torch.random.fork_rng(devices=[]):
             torch.random.default_generator.manual_seed(self.seed)
-            self.network = _network(self.rgb)
+            self.network = _network(self.rgb, observations.shape[1:3] == (64, 64))
 
         # Keep the action labels aligned during seeded shuffling.
         data = TensorDataset(self._inputs(observations), torch.as_tensor(actions, dtype=torch.long))
-        batches = DataLoader(data, batch_size=32, shuffle=True, generator=torch.Generator().manual_seed(self.seed))
+        batch_size = 32 if self.rgb else len(data)
+        generator = torch.Generator().manual_seed(self.seed)
+        batches = DataLoader(data, batch_size=batch_size, shuffle=self.rgb, generator=generator)
 
         # Update on every minibatch including a short last batch.
-        optimizer = torch.optim.Adam(self.network.parameters(), lr=0.001)
+        optimizer = torch.optim.Adam(self.network.parameters(), lr=0.001 if self.rgb else 0.1)
 
         # Train for complete passes over the demonstrations.
         for _ in range(self.epochs):
@@ -106,6 +111,10 @@ class NeuralPolicy:
                 loss = nn.functional.cross_entropy(self.network(inputs), labels)
                 loss.backward()
                 optimizer.step()
+
+            # Stop the full-batch coordinate run at the original loss threshold.
+            if not self.rgb and loss.item() < 0.095:
+                break
 
         # Return a prediction-ready policy.
         self.network.eval()

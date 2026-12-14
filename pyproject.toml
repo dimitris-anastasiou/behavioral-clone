@@ -22,6 +22,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["unit: isolated behavior", "integration: software interfaces"]
 
 [tool.coverage.run]
 branch = true

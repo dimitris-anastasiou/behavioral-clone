@@ -59,7 +59,7 @@ def fit(
     targets: np.ndarray,
     groups: np.ndarray,
     seed: int = 42,
-    epochs: int = 20,
+    epochs: int | None = None,
 ) -> tuple[object, dict[str, float]]:
     """
     Fit a position regressor or a behavioral cloning policy.
@@ -103,9 +103,13 @@ def fit(
     if method == 'knn':
         model = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=min(50, len(train))))
     elif method == 'words':
-        model = make_pipeline(VisualWords(seed=seed), StandardScaler(), GradientBoostingClassifier(random_state=seed))
+        classifier = GradientBoostingClassifier(
+            n_estimators=500, learning_rate=0.01, max_depth=None, random_state=seed,
+        )
+        model = make_pipeline(VisualWords(seed=seed), StandardScaler(), classifier)
     elif method in ('cnn', 'dense'):
-        model = NeuralPolicy(method == 'cnn', epochs, seed)
+        default_epochs = 20 if method == 'cnn' else 1200
+        model = NeuralPolicy(method == 'cnn', default_epochs if epochs is None else epochs, seed)
     else:
         raise ValueError('Unknown estimator')
 

@@ -30,9 +30,9 @@ Behavioral Cloning for Maze Navigation is implemented in `src/maze_imitation`. S
 
 ## Estimators
 
-`features.VisualWords` samples eight-by-eight RGB patches with a fixed seed and learns a K-means vocabulary on training frames. The classifier scales normalized patch histograms before gradient boosting. The coordinate baseline standardizes the four numerical inputs before nearest-neighbor voting.
+`features.VisualWords` samples eight-by-eight RGB patches with a fixed seed and learns a K-means vocabulary on training frames. The classifier scales normalized patch histograms before gradient boosting. The vocabulary is capped at 50 words. Boosting uses 500 estimators with unrestricted depth and a learning rate of 0.01. The coordinate baseline standardizes the four numerical inputs before nearest-neighbor voting.
 
-`neural.NeuralPolicy` trains a dense or convolutional classifier using Adam and cross entropy. RGB arrays become channel-first tensors scaled by 255. Adaptive pooling allows different frame sizes. Both map regimes use the same CNN. The split determines the evaluation task.
+`neural.NeuralPolicy` trains a dense or convolutional classifier using Adam and cross entropy. RGB arrays become channel-first tensors scaled by 255. The original 64 by 64 CNN uses two max-pooling stages and a dense head of widths 8192, 128, 32 and 4. Other image sizes use adaptive pooling and a 512-input head. The coordinate model retains full-batch Adam at 0.1 with a loss cutoff of 0.095 and a 1200-epoch limit. CNN training uses batches of 32 at 0.001. Both map regimes use the same CNN. The split determines the evaluation task.
 
 
 ---

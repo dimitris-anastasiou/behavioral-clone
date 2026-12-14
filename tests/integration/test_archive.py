@@ -1,4 +1,4 @@
-"""Check the command-line demonstration schema."""
+"""Check numeric archive loading and CLI defaults."""
 
 import runpy
 import sys
@@ -6,6 +6,9 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+
+
+pytestmark = pytest.mark.integration
 
 
 def test_archive(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "maze-imitation"
+version = "0.1.0"
+description = "Behavioral Cloning for Maze Navigation"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "scikit-learn>=1.4",
+    "torch>=2.6",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "coverage>=7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["unit: isolated behavior", "integration: software interfaces"]
+
+[tool.coverage.run]
+branch = true
+source = ["maze_imitation"]

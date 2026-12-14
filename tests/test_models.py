@@ -55,6 +55,8 @@ def test_invalid_inputs() -> None:
     # Vary one part of each contract before model fitting.
     observations = np.zeros((4, 4))
     labels = np.arange(4)
+
+    # Cover the image shape check and unknown method handling.
     for method in ('cnn', 'unknown'):
         with pytest.raises(ValueError):
             fit(method, observations, labels, labels)

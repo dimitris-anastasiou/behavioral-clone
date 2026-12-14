@@ -90,17 +90,24 @@ class NeuralPolicy:
         with torch.random.fork_rng(devices=[]):
             torch.random.default_generator.manual_seed(self.seed)
             self.network = _network(self.rgb)
+
+        # Keep the action labels aligned during seeded shuffling.
         data = TensorDataset(self._inputs(observations), torch.as_tensor(actions, dtype=torch.long))
         batches = DataLoader(data, batch_size=32, shuffle=True, generator=torch.Generator().manual_seed(self.seed))
 
         # Update on every minibatch including a short last batch.
         optimizer = torch.optim.Adam(self.network.parameters(), lr=0.001)
+
+        # Train for complete passes over the demonstrations.
         for _ in range(self.epochs):
+            # Compute one supervised gradient update per minibatch.
             for inputs, labels in batches:
                 optimizer.zero_grad()
                 loss = nn.functional.cross_entropy(self.network(inputs), labels)
                 loss.backward()
                 optimizer.step()
+
+        # Return a prediction-ready policy.
         self.network.eval()
         return self
 

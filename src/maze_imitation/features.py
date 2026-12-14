@@ -71,6 +71,8 @@ class VisualWords(TransformerMixin, BaseEstimator):
         """
         # Count patch assignments using the same vocabulary for every image.
         histograms = []
+
+        # Assign the sampled patches and normalize each image independently.
         for image in frames:
             indices = self.vocabulary_.predict(self._patches(image))
             histograms.append(np.bincount(indices, minlength=self.vocabulary_.n_clusters) / len(indices))

@@ -84,6 +84,8 @@ def fit(
             raise ValueError('Expected uint8 RGB frames of at least 8 by 8 pixels')
     elif observations.shape != (len(groups), 4) or not np.isfinite(observations).all():
         raise ValueError('Expected four finite coordinates per example')
+
+    # Choose evaluation groups before fitting any estimators.
     train, test = split(groups, seed)
 
     # Evaluate localization separately from action prediction.
@@ -109,6 +111,8 @@ def fit(
 
     # Report fixed-label macro F1 so missing classes remain visible.
     model.fit(observations[train], targets[train])
+
+    # Score the untouched held-out observations.
     predicted = model.predict(observations[test])
     return model, {
         'accuracy': float(accuracy_score(targets[test], predicted)),

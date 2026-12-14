@@ -21,7 +21,7 @@ The original expert trajectories and maze environment are external. The bundled 
 
 ## Table of Contents
 
-- [Original Demonstrations](#original-demonstrations)
+- [Demonstrations](#demonstrations)
 - [Installation & Setup](#installation--setup)
   - [Dependencies](#dependencies)
   - [Installation](#installation)
@@ -33,13 +33,13 @@ The original expert trajectories and maze environment are external. The bundled 
 
 
 
-## Original Demonstrations
+## Demonstrations
 
 | Classical ML | DNN | CNN | CNN + Multiple Maps |
 |---|---|---|---|
 | [![Classical ML](https://img.youtube.com/vi/Qi38LrMN7qs/0.jpg)](https://www.youtube.com/shorts/Qi38LrMN7qs) | [![DNN](https://img.youtube.com/vi/L8zW2Mudvso/0.jpg)](https://www.youtube.com/shorts/L8zW2Mudvso) | [![CNN](https://img.youtube.com/vi/ls1H8Qys06A/0.jpg)](https://www.youtube.com/shorts/ls1H8Qys06A) | [![CNN + Multiple Maps](https://img.youtube.com/vi/7HpZpNuYIjc/0.jpg)](https://www.youtube.com/shorts/7HpZpNuYIjc) |
 
-These videos show the original external environment. The linked recordings are historical examples.
+These videos show examples of maze navigation using classical machine learning, dense neural networks and convolutional neural networks.
 
 
 ---
